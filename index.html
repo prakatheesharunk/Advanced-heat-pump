@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Heat Pump Optimization Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script> -->
+     <!-- <script src="https://unpkg.com/chart.js@4.4.0/dist/chart.min.js"></script> -->
+      <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.min.js"></script> -->
+       <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+
+
+
+</head>
+<body>
+    <div id="app">
+        <!-- Header with Peak Time Indicator -->
+        <header class="header">
+            <div class="header__content">
+                <h1 class="header__title">Advanced Heat Pump Control Center</h1>
+                <div class="header__status">
+                    <div class="status-indicator" id="systemStatus">
+                        <span class="status-dot status-dot--success"></span>
+                        <span class="status-text">System Online</span>
+                    </div>
+                    <div class="peak-time-indicator">
+                        <span class="peak-label">Time Period:</span>
+                        <span class="peak-status normal-hours" id="peakStatus">NORMAL HOURS</span>
+                    </div>
+                    <div class="control-mode">
+                        <span class="mode-label">Control:</span>
+                        <select class="form-control mode-select" id="controlMode">
+                            <option value="extremum_seeking">Extremum Seeking</option>
+                            <option value="manual">Manual</option>
+                            <option value="auto">Automatic</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <div class="nav__tabs">
+                <button class="nav__tab nav__tab--active" data-tab="dashboard">Dashboard</button>
+                <button class="nav__tab" data-tab="environmental">Environment</button>
+                <button class="nav__tab" data-tab="controls">Controls</button>
+                <button class="nav__tab" data-tab="analytics">Analytics</button>
+                <button class="nav__tab" data-tab="comparison">Comparison</button>
+                <button class="nav__tab" data-tab="diagnostics">Diagnostics</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Dashboard Tab -->
+            <div class="tab-content tab-content--active" id="dashboard-tab">
+                <div class="dashboard">
+                    <!-- Enhanced Key Metrics -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>COP (Coefficient of Performance)</h3>
+                                <span class="metric-status status-good">OPTIMAL</span>
+                            </div>
+                            <div class="metric-value" id="copValue">4.25</div>
+                            <div class="metric-change positive">Extremum seeking active</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>System Efficiency</h3>
+                                <span class="metric-status status-normal">GOOD</span>
+                            </div>
+                            <div class="metric-value" id="efficiencyValue">78.5%</div>
+                            <div class="metric-change positive">+2.3% from baseline</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Power Consumption</h3>
+                                <span class="metric-status" id="powerStatus">NORMAL</span>
+                            </div>
+                            <div class="metric-value" id="powerValue">2.1 kW</div>
+                            <div class="metric-change" id="currentRate">₹6.5/kWh</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Extremum Seeking</h3>
+                                <span class="metric-status" id="extremumSeekingStatus">SEEKING OPTIMUM</span>
+                            </div>
+                            <div class="metric-value" id="loadValue">65%</div>
+                            <div class="metric-change neutral">Converging to optimum</div>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Advanced Performance Chart -->
+                    <div class="chart-container">
+                        <h3>Real-time Performance with Extremum Seeking Control</h3>
+                        <canvas id="realTimeChart" width="800" height="300"></canvas>
+                    </div>
+
+                    <!-- System Status with Advanced Parameters -->
+                    <div class="system-status">
+                        <div class="status-section">
+                            <h4>System Temperatures</h4>
+                            <div class="sensor-grid">
+                                <div class="sensor-item">
+                                    <span class="sensor-label">Outdoor:</span>
+                                    <span class="sensor-value" id="outdoorTemp">52°F</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <span class="sensor-label">Supply:</span>
+                                    <span class="sensor-value" id="supplyTemp">110°F</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <span class="sensor-label">Return:</span>
+                                    <span class="sensor-value" id="returnTemp">95°F</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <span class="sensor-label">Target:</span>
+                                    <span class="sensor-value" id="targetTemp">72°F</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="status-section">
+                            <h4>System Pressures & Control</h4>
+                            <div class="sensor-grid">
+                                <div class="sensor-item">
+                                    <span class="sensor-label">High Side:</span>
+                                    <span class="sensor-value" id="highPressure">250 psig</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <span class="sensor-label">Low Side:</span>
+                                    <span class="sensor-value" id="lowPressure">65 psig</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <span class="sensor-label">Compressor Speed:</span>
+                                    <span class="sensor-value" id="compressorSpeedDisplay">65%</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <span class="sensor-label">Pressure Cutoff:</span>
+                                    <span class="sensor-value" id="pressureCutoffStatus">INACTIVE</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Environmental Tab -->
+            <div class="tab-content" id="environmental-tab">
+                <div class="environmental-dashboard">
+                    <h2>Environmental Parameters & Impact Analysis</h2>
+
+                    <!-- Environmental Metrics -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Outdoor Temperature</h3>
+                                <span class="metric-status status-normal">NORMAL</span>
+                            </div>
+                            <div class="metric-value" id="outdoorTempMetric">52.1°F</div>
+                            <div class="metric-change neutral">Moderate conditions</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Humidity</h3>
+                                <span class="metric-status status-good">OPTIMAL</span>
+                            </div>
+                            <div class="metric-value" id="outdoorHumidity">65.2%</div>
+                            <div class="metric-change positive">Good for heat transfer</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Atmospheric Pressure</h3>
+                                <span class="metric-status status-normal">STABLE</span>
+                            </div>
+                            <div class="metric-value" id="atmosphericPressure">1013.2 hPa</div>
+                            <div class="metric-change neutral">Sea level standard</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Wind Speed</h3>
+                                <span class="metric-status status-good">BENEFICIAL</span>
+                            </div>
+                            <div class="metric-value" id="windSpeed">8.5 km/h</div>
+                            <div class="metric-change positive">Enhances heat transfer</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Solar Irradiance</h3>
+                                <span class="metric-status status-normal">DAYLIGHT</span>
+                            </div>
+                            <div class="metric-value" id="solarIrradiance">450 W/m²</div>
+                            <div class="metric-change positive">Solar gain contribution</div>
+                        </div>
+                    </div>
+
+                    <!-- Environmental Impact Chart -->
+                    <div class="chart-container">
+                        <h3>Environmental Parameters Timeline</h3>
+                        <canvas id="environmentalChart" width="800" height="300"></canvas>
+                    </div>
+
+                    <!-- Environmental Impact Analysis -->
+                    <div class="environmental-analysis">
+                        <h4>Environmental Impact on System Performance</h4>
+                        <div class="analysis-grid">
+                            <div class="analysis-item">
+                                <span class="analysis-label">Temperature Impact:</span>
+                                <span class="analysis-value" id="tempImpact">+12% efficiency</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">Humidity Factor:</span>
+                                <span class="analysis-value" id="humidityImpact">-3% efficiency</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">Wind Enhancement:</span>
+                                <span class="analysis-value" id="windImpact">+8% heat transfer</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">Solar Contribution:</span>
+                                <span class="analysis-value" id="solarImpact">+5% capacity</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Controls Tab -->
+            <div class="tab-content" id="controls-tab">
+                <div class="controls-panel">
+                    <div class="control-section">
+                        <h3>Extremum Seeking Control Panel</h3>
+
+                        <div class="control-group">
+                            <label for="targetTemperature">Target Temperature (°F)</label>
+                            <input type="range" id="targetTemperature" min="65" max="80" value="72" class="slider">
+                            <span class="slider-value" id="targetTempValue">72°F</span>
+                        </div>
+
+                        <div class="control-group">
+                            <label for="compressorSpeed">Compressor Speed (%)</label>
+                            <input type="range" id="compressorSpeed" min="20" max="100" value="65" class="slider">
+                            <span class="slider-value" id="compressorSpeedValue">65%</span>
+                        </div>
+
+                        <div class="control-group">
+                            <label for="sinwaveAmplitude">Sinwave Amplitude</label>
+                            <input type="range" id="sinwaveAmplitude" min="0.5" max="5.0" step="0.1" value="2.0" class="slider">
+                            <span class="slider-value" id="sinwaveAmplitudeValue">2.0</span>
+                        </div>
+
+                        <div class="control-group">
+                            <label for="perturbationFreq">Perturbation Frequency (Hz)</label>
+                            <input type="range" id="perturbationFreq" min="0.01" max="0.2" step="0.01" value="0.05" class="slider">
+                            <span class="slider-value" id="perturbationFreqValue">0.05 Hz</span>
+                        </div>
+
+                        <div class="control-actions">
+                            <button class="btn btn-primary" id="enableExtremumSeeking">Enable Extremum Seeking</button>
+                            <button class="btn btn-secondary" id="resetControl">Reset Control</button>
+                            <button class="btn btn-success" id="forceOptimization">Force Optimization</button>
+                        </div>
+                    </div>
+
+                    <div class="optimization-panel">
+                        <h3>Optimization Status</h3>
+                        <div class="optimization-info">
+                            <div class="optimization-metric">
+                                <span class="metric-label">Current COP:</span>
+                                <span class="metric-value" id="currentCOPDisplay">4.25</span>
+                            </div>
+                            <div class="optimization-metric">
+                                <span class="metric-label">Convergence:</span>
+                                <span class="metric-value" id="convergenceStatus">85%</span>
+                            </div>
+                            <div class="optimization-metric">
+                                <span class="metric-label">Energy Savings:</span>
+                                <span class="metric-value savings" id="energySavings">₹245/day</span>
+                            </div>
+                            <div class="optimization-metric">
+                                <span class="metric-label">Peak Hour Premium:</span>
+                                <span class="metric-value" id="peakPremium">92% higher cost</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div class="tab-content" id="analytics-tab">
+                <div class="analytics-dashboard">
+                    <h2>Performance Analytics & Predictions</h2>
+
+                    <div class="chart-grid">
+                        <div class="chart-card">
+                            <h4>COP Optimization Timeline</h4>
+                            <canvas id="copOptimizationChart" width="400" height="250"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h4>Efficiency Prediction Model</h4>
+                            <canvas id="efficiencyPredictionChart" width="400" height="250"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Performance Summary -->
+                    <div class="performance-summary">
+                        <h4>24-Hour Performance Summary</h4>
+                        <div class="summary-metrics">
+                            <div class="summary-item">
+                                <span class="summary-label">Average COP:</span>
+                                <span class="summary-value" id="avgCOP">4.1</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Peak Efficiency:</span>
+                                <span class="summary-value" id="peakEfficiency">82.3%</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Total Energy:</span>
+                                <span class="summary-value" id="totalEnergy">48.3 kWh</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Operating Cost:</span>
+                                <span class="summary-value" id="operatingCost">₹387</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Optimization Savings:</span>
+                                <span class="summary-value" id="optimizationSavings">₹95 (19.7%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Tab -->
+            <div class="tab-content" id="comparison-tab">
+                <div class="comparison-dashboard">
+                    <h2 id="comparisonTitle">Peak vs Normal Hours Comparison</h2>
+
+                    <div class="comparison-summary">
+                        <div class="comparison-metrics">
+                            <div class="comparison-item peak">
+                                <h4>Peak Hours (6 PM - 11 PM)</h4>
+                                <div class="comparison-stats">
+                                    <span class="stat-label">Avg COP:</span>
+                                    <span class="stat-value" id="peakCOP">3.8</span>
+                                </div>
+                                <div class="comparison-stats">
+                                    <span class="stat-label">Avg Power:</span>
+                                    <span class="stat-value" id="peakPower">2.8 kW</span>
+                                </div>
+                                <div class="comparison-stats">
+                                    <span class="stat-label">Cost Rate:</span>
+                                    <span class="stat-value" id="peakRate">₹12.5/kWh</span>
+                                </div>
+                            </div>
+
+                            <div class="comparison-item normal">
+                                <h4>Normal Hours</h4>
+                                <div class="comparison-stats">
+                                    <span class="stat-label">Avg COP:</span>
+                                    <span class="stat-value" id="normalCOP">4.2</span>
+                                </div>
+                                <div class="comparison-stats">
+                                    <span class="stat-label">Avg Power:</span>
+                                    <span class="stat-value" id="normalPower">2.1 kW</span>
+                                </div>
+                                <div class="comparison-stats">
+                                    <span class="stat-label">Cost Rate:</span>
+                                    <span class="stat-value" id="normalRate">₹6.5/kWh</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Comparison Chart -->
+                    <div class="chart-container">
+                        <h3 id="comparisonChartTitle">Peak Hours vs Normal Hours Performance</h3>
+                        <canvas id="comparisonChart" width="800" height="400"></canvas>
+                    </div>
+
+                    <!-- Cost Analysis -->
+                    <div class="cost-analysis">
+                        <h4>Cost Impact Analysis</h4>
+                        <div class="cost-metrics">
+                            <div class="cost-item">
+                                <span class="cost-label">Peak Hour Premium:</span>
+                                <span class="cost-value premium">+92% higher cost</span>
+                            </div>
+                            <div class="cost-item">
+                                <span class="cost-label">Daily Peak Cost:</span>
+                                <span class="cost-value" id="dailyPeakCost">₹175</span>
+                            </div>
+                            <div class="cost-item">
+                                <span class="cost-label">Daily Normal Cost:</span>
+                                <span class="cost-value" id="dailyNormalCost">₹128</span>
+                            </div>
+                            <div class="cost-item">
+                                <span class="cost-label">Monthly Savings Potential:</span>
+                                <span class="cost-value savings" id="monthlySavings">₹1,420</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagnostics Tab -->
+            <div class="tab-content" id="diagnostics-tab">
+                <div class="diagnostics-panel">
+                    <div class="alert-section">
+                        <h3>System Alerts & Environmental Warnings</h3>
+                        <div class="alerts-list" id="alertsList">
+                            <!-- Enhanced alerts will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="environmental-alerts">
+                        <h3>Environmental Conditions</h3>
+                        <div class="env-alerts" id="environmentalAlerts">
+                            <!-- Environmental alerts will be populated -->
+                        </div>
+                    </div>
+
+                    <div class="system-health">
+                        <h3>System Health Score</h3>
+                        <div class="health-meter">
+                            <div class="health-score" id="healthScore">94%</div>
+                            <div class="health-status">Excellent with Extremum Seeking</div>
+                        </div>
+
+                        <div class="health-details">
+                            <div class="health-item">
+                                <span class="health-label">Control Stability:</span>
+                                <span class="health-value good">Stable</span>
+                            </div>
+                            <div class="health-item">
+                                <span class="health-label">Environmental Factors:</span>
+                                <span class="health-value good">Favorable</span>
+                            </div>
+                            <div class="health-item">
+                                <span class="health-label">Pressure Safety:</span>
+                                <span class="health-value good">Normal</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Container -->
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
